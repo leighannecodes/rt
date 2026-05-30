@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aviation Communications Quiz</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .option-btn { transition: all 0.2s; }
+        .correct { background-color: #d1fae5; border-color: #10b981 !important; }
+        .incorrect { background-color: #fee2e2; border-color: #ef4444 !important; }
+    </style>
+</head>
+<body class="bg-gray-100 min-h-screen flex items-center justify-center p-4">
+    <div id="quiz-container" class="bg-white p-6 rounded-lg shadow-lg max-w-2xl w-full">
+        <h1 class="text-2xl font-bold mb-4 text-gray-800">Aviation Communications Quiz</h1>
+        <div id="question-box" class="mb-6">
+            <p id="q-text" class="text-lg font-medium text-gray-700 mb-4"></p>
+            <div id="image-container" class="mb-4 hidden">
+                <img id="q-image" src="" alt="Question Image" class="max-w-full h-auto rounded border">
+            </div>
+            <div id="options-container" class="space-y-2"></div>
+        </div>
+        <div id="feedback" class="mb-4 hidden p-3 rounded"></div>
+        <div class="flex justify-between mt-6">
+            <button id="back-btn" class="bg-gray-500 text-white px-4 py-2 rounded hover:bg-gray-600 disabled:opacity-50" onclick="changeQuestion(-1)">Back</button>
+            <button id="next-btn" class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700 disabled:opacity-50" onclick="changeQuestion(1)">Next</button>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+           //section 1
+            {
+                q: "(1) TCU has called at the Southern apron for a flight via the Substation. Duty runway 03.",
+                options: 
+                [
+                    "Holding point B1, runway 03 left, TCU", 
+                    "Taxi holding point A1, runway 03 right, TCU", 
+                    "Crossing undershoot runway 21 right, holding point A1, runway 03 right, TCU", 
+                    "Holding point A1, runway 03 right, TCU"
+                ],
+                answer: 3
+            },
+            {
+                q: "(2) Which runup bay can TCU use:",
+                options: 
+                [
+                    "Runup bay B", 
+                    "Runup bay J", 
+                    "Runup bay F"
+                ],
+                answer: 2
+            },
+            {
+                q: "(3) YTV has called at the FTA apron, for a flight to the western Training area. Duty runway 03.",
+                options: 
+                [
+                    "Cross undershoots runways 26R and L, runup bay B, YTV", 
+                    "Cross undershoot runway 26R, runup bay B, YTV", 
+                    "Enter undershoots runways 26R and L, runup bay B, YTV", 
+                    "Cross undershoots runways 26L and R, runup bay B, YTV"
+                ],
+                answer: 0
+            },
+            {
+                q: "(4) ODG has called from the western apron for a flight via the Substation. Duty runway 21.",
+                options: 
+                [
+                    "Give way to the Conquest, holding point F, 21L, ODG", 
+                    "Give way to the Conquest, via Sierra, runup bay F, runway 21L, ODG", 
+                    "Give way to the Conquest, via Sierra, holding point F, runway 21L, ODG", 
+                    "Via Sierra, holding point F, runway 21L, ODG"
+                ],
+                answer: 2
+            },
+            {
+                q: "(5) Where is the traffic, ODG has to give way to?",
+                options: 
+                [
+                    "Inbound to southern apron", 
+                    "Inbound to the western apron", 
+                    "Inbound along the western apron", 
+                    "Oubound from the western apron"
+                ],
+                answer: 1
+            },
+            {
+                q: "(6) YTQ has called at the FTA apron for a flight to the western Training area. Duty runway 03.",
+                options: 
+                [
+                    "Cross undershoots runways 26R and L, holding point B1, runway 03 left, YTQ", 
+                    "Cross undershoot runways 21R & L, runup bay B, YTQ", 
+                    "Holding point B1, runway 03 left, YTQ", 
+                    "Cross undershoots runways 26R and L, holding point A1, runway 03 right, YTQ"
+                ],
+                answer: 0
+            },
+            {
+                q: "(7) Which runup bay can YTQ use:",
+                options: 
+                [
+                    "Runup bay F", 
+                    "Runup bay B", 
+                    "Runup bay J"
+                ],
+                answer: 1
+            },
+            {
+                q: "(8) ~MG has called at the eastern apron for a flight to the western Training area. Duty runway 21.",
+                options: 
+                [
+                    "Via F and A, holding point A4, runway 21L, ~MG", 
+                    "Holding point A5, runway 21R, ~MG", 
+                    "Via F and A, holding point A5, runway 21R, ~MG", 
+                    "Holding point A4, runway 21L, ~MG"
+                ],
+                answer: 2
+            },
+            {
+                q: "(9) YTS has called at the Runup bay J for a flight to the western Training area. Duty runway 21.",
+                options: 
+                [
+                    "Via threshold runway 26R, taxi holding point B4, runway 21R", 
+                    "Enter threshold runway 26R, holding point B4, runway 21R", 
+                    "Cross threshold runway 26R, holding point B5, runway 21R", 
+                    "Cross threshold runway 26R, holding point B4, runway 21R"
+                ],
+                answer: 3
+            },
+            //section 2
+            {
+                q: "(1) You are the pilot of YTE and are at the 21R holding point for a flight to the western training area.",
+                options: 
+                [
+                    "Behind the Duchess, lining up runway 21R", 
+                    "Behind the Duchess on final runway 21 R, lining up behind, YTE", 
+                    "Lining up behind the Duchess, YTE", 
+                    "Traffic sighted, runway 21R, lining up behind, YTE"
+                ],
+                answer: 1
+            },
+            {
+                q: "(2) You are the pilot of YTV and are lined up on runway 03R.",
+                options: 
+                [
+                    "Follow the traffic, runway 03 R, cleared for take off, YTV", 
+                    "Runway O3R, cleared for take off, YTV", 
+                    "Cleared for take off, YTV", 
+                    "Traffic in sight, cleared for take off, YTV"
+                ],
+                answer: 1
+            },
+            {
+                q: "(3) What is the traffic?",
+                options: 
+                [
+                    "A Tobago", 
+                    "A Grob", 
+                    "A Cherokee", 
+                    "A Cessna"
+                ],
+                answer: 2
+            },
+            {
+                q: "(4) Where is the traffic?",
+                options: 
+                [
+                    "Just airborne", 
+                    "Upwind", 
+                    "Base", 
+                    "Final"
+                ],
+                answer: 1
+            },
+            {
+                q: "(5) You are the pilot of YTT, and are at the 21R hold point.",
+                options: 
+                [
+                    "Maintain runway heading, cleared for takeoff, YTT", 
+                    "Maintain runway heading, runway 21R, cleared for takeoff, YTT", 
+                    "Best angle of climb, cleared for takeoff, YTT", 
+                    "Runway 21R, cleared for takeoff, YTT"
+                ],
+                answer: 2
+            },
+            {
+                q: "(6) You are the pilot of YTF and are at the 03L holding point for a flight to the western training area.",
+                options: 
+                [
+                    "Follow the traffic, cleared for take off, YTF", 
+                    "Cleared for take off, wilco, YTF", 
+                    "Cleared for take off, YTF", 
+                    "Traffic in sight, cleared for take off, YTF"
+                ],
+                answer: 2
+            },
+            {
+                q: "(7) What is the traffic?",
+                options: 
+                [
+                    "A Cherokee", 
+                    "A Grob", 
+                    "A Tobago", 
+                    "A Cessna"
+                ],
+                answer: 2
+            },
+            {
+                q: "(8) What is the traffic's intention?",
+                options: 
+                [
+                    "For Port Adelaide", 
+                    "For the western training area", 
+                    "For circuits", 
+                    "Departing via Substation"
+                ],
+                answer: 1
+            },
+            {
+                q: "(9) You are the pilot of YTJ and are at the 26L hold point.",
+                options: 
+                [
+                    "Cleared for takeoff, YTJ", 
+                    "Lining up, YTJ", 
+                    "Holding, YTJ", 
+                    "Runway 26L, cleared for takeoff, YTJ"
+                ],
+                answer: 2
+            },
+            {
+                q: "(10) You are the pilot of YTC and are at the 21R hold point.",
+                options: 
+                [
+                    "Wilco, YTC", 
+                    "YTC, wilco", 
+                    "Runway 21R, lining up, YTC", 
+                    "Lining up, YTC"
+                ],
+                answer: 3
+            },
+            //section 3
+            {
+                q: "Follow a Tobago on late downwind.",
+                image: "IMG_3286 3.jpg",
+                options: ["True", "False"],
+                answer: 0
+            },
+            {
+                q: "Follow a Duchess on short final.",
+                image: "IMG_3286 2.jpg",
+                options: ["True", "False"],
+                answer: 0
+            },
+            {
+                q: "Follow a Tobago turning final.",
+                image: "IMG_3286.jpg",
+                options: ["True", "False"],
+                answer: 0
+            },
+            {
+                q: "No. 3, follow aircraft on mid-downwind.",
+                image: "IMG_3291.jpg",
+                options: ["True", "False"],
+                answer: 0
+            },
+            {
+                q: "Follow aircraft about to turn base.",
+                image: "IMG_3291 2.jpg",
+                options: ["True", "False"],
+                answer: 0
+            },
+            {
+                q: "No. 3, follow the aircraft on late downwind leg for a full stop.",
+                image: "IMG_3291 3.jpg",
+                options: ["True", "False"],
+                answer: 0
+            },
+            //section 4
+            {
+                q: "(15:00) Cleared visual approach, traffic at your 1 o'clock is a Tobago on 26R correction 26L.",
+                image: "IMG_3294.jpg",
+                options: ["True", "False"],
+                answer: 0
+            },
+            {
+                q: "Tobago on your 1 o'clock heading for 26L.",
+                image: "IMG_3294 2.jpg",
+                options: ["True", "False"],
+                answer: 0
+            },
+            {
+                q: "Cherokee on crosswind circuit, late left base 21L, right about your 2 o'clock",
+                image: "IMG_3297.jpg",
+                options: ["True", "False"],
+                answer: 0
+            },
+            {
+                q: "(4) What is your readback to this call.",
+                options: 
+                [
+                    "MBD, traffic in sight.", 
+                    "Traffic in sight, cleared to land, MBD.", 
+                    "Cleared visual approach, MBD", 
+                    "Visual aprroach, MDB"
+                ],
+                answer: 0
+            },
+            {
+                q: "(5) What is the type traffic.",
+                options: 
+                [
+                    "A Diamond", 
+                    "A Cherokee", 
+                    "A Grob", 
+                    "A Tobago"
+                ],
+                answer: 1
+            },
+            {
+                q: "Cleared visual approach, traffic is wide of you at your 1 to 2 o'clock, its a Grob on downwind for 21",
+                image: "question6.jpg",
+                options: ["True", "False"],
+                answer: 0
+            },
+            {
+                q: "(7) What is your readback to this call.",
+                options: 
+                [
+                    "Traffic in sight, cleared to land, SZN", 
+                    "SZN, traffic in sight.", 
+                    "Cleared visual approach, SZN", 
+                    "Visual approach, SZN"
+                ],
+                answer: 2
+            },
+            {
+                q: "(8) What is the type of traffic",
+                options: 
+                [
+                    "A Cherokee", 
+                    "A Grob", 
+                    "A Diamond", 
+                    "A Tobago"
+                ],
+                answer: 1
+            },
+            {
+                q: "Request close base, report sigthing grob turning base 1-2 o'clock, cleared to land.",
+                image: "question9.jpg",
+                options: ["True", "False"],
+                answer: 0
+            },
+            {
+                q: "(10) What is your readback to this call.",
+                options: 
+                [
+                    "Request close base, cleared to land, YBT", 
+                    "Close base, cleared to land, YBT", 
+                    "Traffic in sight, cleared to land, YBT", 
+                    "Cleared to land, YBT"
+                ],
+                answer: 1
+            },
+            {
+                q: "(10) What is the type of traffic.",
+                options: 
+                [
+                    "A Tobago", 
+                    "A Cherokee", 
+                    "A Grob", 
+                    "A Diamond"
+                ],
+                answer: 2
+            },
+            {
+                q: "JVS got Duchess turning crosswind off 21",
+                image: "question12.jpg",
+                options: ["True", "False"],
+                answer: 0
+            },
+            //section 5
+            {
+                q: "(1) You are the pilot of YTE. You are on base for 21 R when you receive this call.",
+                options: 
+                [
+                    "Through final, cleared touch and go, YTE", 
+                    "Runway 21L, cleared touch and go, YTE", 
+                    "Through final for runway 21 left, cleared touch and go, YTE", 
+                    "Through final runway 21 left, cleared touch and go, YTE"
+                ],
+                answer: 2
+            },
+            {
+                q: "Which diagram best explains the instruction?",
+                image: "question2.jpg",
+                options: ["True", "False"],
+                answer: 0
+            },
+            {
+                q: "(3) You are the pilot of YTC. You are on upwind on 26L and have requested a runway change, when you receive this call.",
+                options: 
+                [
+                    "When ready, right turn, runway 26R, cleared touch and go, YTC", 
+                    "Right turn for runway 26R, YTC", 
+                    "When ready, right hand circuits, runway 26R, YTC", 
+                    "When ready, right turn, right hand circuits, runway 26R, YTC"
+                ],
+                answer: 3
+            },
+            {
+                q: "Which diagram best explains the instruction?",
+                image: "question4.jpg",
+                options: ["True", "False"],
+                answer: 0
+            },
+            {
+                q: "(5) You are the pilot of TGN. You are on downwind for 03 right when you receive this call.",
+                options: 
+                [
+                    "Right turn, left downwind, runway 21L, TGN", 
+                    "When ready, right turn, left downwind, runway 21L, TGN", 
+                    "Left downwind, runway21L, TGN", 
+                    "Left turn, right downwind, runway 21L, TGN"
+                ],
+                answer: 1
+            },
+            {
+                q: "Which diagram best explains the instruction?",
+                image: "IMG_3298.jpg",
+                options: ["True", "False"],
+                answer: 0
+            },
+            //section 6
+            {
+                q: "(1) YTF is inbound from the Dam Wall. The Duty runway is Runway 21.",
+                options: ["Cleared visual approach, runway 21L, YTF", "Cleared visual approach, direct final, runway 21L, YTF", "Cleared visual approach, final, runway 21L, YTF", "Final, runway 21L YTF"],
+                answer: 2
+            },
+            {
+                q: "Which diagram best explains the instruction?",
+                image: "section6_q2.jpg",
+                options: ["True", "False"],
+                answer: 0
+            },
+            {
+                q: "(3) SZY is inbound from Outer harbor. The Duty runway is Runway 03.",
+                options: ["Cleared visual approach, left base, runway 03L, SZY", "Cleared visual approach, left base, runway 03L, expedite descent, SZY", "Visual approach, left base, runway 03L, wilco, SZY", "Cleared visual approach, base, runway 03L, SZY"],
+                answer: 1
+            },
+            {
+                q: "Which diagram best explains the instruction?",
+                image: "section6_q4.jpg",
+                options: ["True", "False"],
+                answer: 0
+            },
+            {
+                q: "(5) LCZ is inbound from Outer harbor. The Duty runway is Runway 03.",
+                options: ["Maintain 1500, mid downwind runway 03 left, LCZ", "Maintain 1500, base, runway 03 left, LCZ", "Maintain 1500, left base runway 03 left, LCZ", "Maintain 1500, downwind runway 03 left, LCZ"],
+                answer: 0
+            },
+            {
+                q: "Which diagram best explains the instruction?",
+                image: "section6_q6.jpg",
+                options: ["True", "False"],
+                answer: 0
+            },
+            {
+                q: "(7) YTO is inbound from Dam Wall. The Duty runway is Runway 03.",
+                options: ["Maintain 1500, downwind runway 03 left, 118.7, YTO", "Maintain 1500, left downwind for change of runway 03 left, 118.7 downwind, YTO", "Maintain 1500, left downwind runway 03 left, 118.7 downwind, YTO", "Maintain 1500, left downwind runway 03 left, 118.7, YTO"],
+                answer: 2
+            },
+            {
+                q: "Which diagram best explains the instruction?",
+                image: "section6_q8.jpg",
+                options: ["True", "False"],
+                answer: 0
+            },
+            {
+                q: "(9) YTJ is inbound Outer Harbor. The Duty runway is Runway 03.",
+                options: ["Maintain 1500, left base runway 03 left, wilco, YTJ.", "Maintain 1500, left base runway 03 left, YTJ.", "Maintain 1500, base runway 03 left, traffic in sight, YTJ.", "Maintain 1500, left base runway 03 left, roger the traffic, YTJ."],
+                answer: 1
+            },
+            {
+                q: "Which diagram best explains the instruction?",
+                image: "section6_q10.jpg",
+                options: ["True", "False"],
+                answer: 0
+            },
+            //section 7
+            {
+                q: "(1) YTK has completed the run-up checks in the Foxtrot run-up bay and is taxing via A for runway 21 Right when the pilot receives this call.",
+                options: ["Next left, hold short, YTK", "Next right, hold short, YTK", "Next right, YTK", "Holding, YTK"],
+                answer: 1
+            },
+            {
+                q: "(2) WZC is on the downwind leg for 21 R and has received a full stop landing clearance, when the pilot receives this call.",
+                options: ["Roger, runway 21 right, cleared touch and go, WZC", "Request close base, runway 21R, cleared touch and go, WZC", "Runway 21 right, cleared touch and go, wilco, WZC", "Cancel landing clearance, runway 21 right, cleared touch and go, WZC"],
+                answer: 3
+            },
+            {
+                q: "(3) WPA is on the downwind leg for 03L, when the pilot receives this call.",
+                options: ["Runway 03L, cleared to land, WPA", "Runway 03L, cleared to land, wilco, WPA", "Close base, runway 03L, cleared to land, WPA", "Request a close base, runway 03L, cleared to land, WPA"],
+                answer: 2
+            },
+            {
+                q: "(4) JVS has just gone around on 21 L, when the pilot receives this call.",
+                options: ["JVS, wilco", "JVS, roger", "JVS, request early left turn", "Early left turn, JVS"],
+                answer: 3
+            },
+            {
+                q: "(5) YTH has just departed Parafield, when it receives this call.",
+                options: ["YTH, recircling", "YTH, recycling", "YTH, wilco", "YTH"],
+                answer: 1
+            },
+            {
+                q: "(6) TGE has reported at Outer Harbor and is inbound.",
+                options: ["TGE, maintaining 1500", "TGE, wilco", "TGE, affirm, traffic in sight", "TGE, approaching the saltpans"],
+                answer: 2
+            },
+            {
+                q: "(7) YTV has called ready at the holding point runway 03R",
+                options: ["YTV, holding point 03 right", "Holding, YTV", "YTV, affirm, ready", "YTV, affirm holding point runway 03R"],
+                answer: 3
+            },
+            {
+                q: "(8) MJQ is inbound from the North East",
+                options: ["MJQ, wilco", "MJQ, climb attitude", "MJQ, affirm", "MJQ, 1500"],
+                answer: 3
+            },
+            {
+                q: "(9) HUU has called ready and the pilot wants to do circuits",
+                options: ["HUU, affirm for circuits", "HUU, wilco", "HUU, affirm for the Western Training Area", "HUU, roger for circuits"],
+                answer: 0
+            },
+            {
+                q: "(10) You are the pilot of YTH and have just received information from the Controller but you haven't had time to respond.",
+                options: ["YTH, readability 4", "YTH, wilco", "YTH, affirm", "YTH, readability 1"],
+                answer: 2
+            }
+        ];
+
+        let currentQ = 0;
+        const qText = document.getElementById('q-text');
+        const qImage = document.getElementById('q-image');
+        const imageContainer = document.getElementById('image-container');
+        const optionsContainer = document.getElementById('options-container');
+        const feedback = document.getElementById('feedback');
+        const backBtn = document.getElementById('back-btn');
+        const nextBtn = document.getElementById('next-btn');
+
+        function loadQuestion() {
+            feedback.classList.add('hidden');
+            qText.innerText = questions[currentQ].q;
+            optionsContainer.innerHTML = '';
+            
+            if (questions[currentQ].image) {
+                imageContainer.classList.remove('hidden');
+                qImage.src = questions[currentQ].image;
+            } else {
+                imageContainer.classList.add('hidden');
+            }
+
+            questions[currentQ].options.forEach((opt, index) => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn w-full text-left p-3 border rounded hover:bg-gray-50';
+                btn.innerText = opt;
+                btn.onclick = () => checkAnswer(index);
+                optionsContainer.appendChild(btn);
+            });
+            
+            backBtn.disabled = (currentQ === 0);
+            nextBtn.disabled = (currentQ >= questions.length - 1);
+        }
+
+        function checkAnswer(index) {
+            const buttons = optionsContainer.querySelectorAll('button');
+            const correct = questions[currentQ].answer;
+            buttons.forEach((btn, i) => {
+                btn.disabled = true;
+                if (i === correct) btn.classList.add('correct');
+                if (i === index && index !== correct) btn.classList.add('incorrect');
+            });
+            feedback.classList.remove('hidden');
+            feedback.className = `mt-4 p-3 rounded ${index === correct ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}`;
+            feedback.innerText = index === correct ? "Correct!" : "Incorrect. The correct answer was: " + questions[currentQ].options[correct];
+        }
+
+        function changeQuestion(dir) {
+            currentQ += dir;
+            loadQuestion();
+        }
+
+        loadQuestion();
+    </script>
+</body>
+</html>
